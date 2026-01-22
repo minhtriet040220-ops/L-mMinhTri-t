@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc Nghiệm Xét Nghiệm Máu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        /* Smooth scrolling */
+        html { scroll-behavior: smooth; }
+        /* Hide scrollbar for grid navigation if needed */
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 antialiased selection:bg-blue-100 min-h-screen">
+
+    <div id="app" class="min-h-screen flex flex-col">
+        <!-- App content will be injected here -->
+    </div>
+
+    <script>
+        // --- DỮ LIỆU CÂU HỎI ---
+        const QUESTION_BANK = [
+          // --- Huyết học & Công thức máu (1-15) ---
+          { id: 1, question: "Chất chống đông thường được sử dụng trong ống xét nghiệm công thức máu (CBC) là gì?", options: ["Heparin", "Natri Citrate", "EDTA (Ethylenediaminetetraacetic acid)", "Natri Fluoride"], correct: 2 },
+          { id: 2, question: "Chỉ số MCV trong xét nghiệm công thức máu phản ánh điều gì?", options: ["Số lượng hồng cầu", "Thể tích trung bình hồng cầu", "Lượng huyết sắc tố trung bình", "Độ phân bố kích thước hồng cầu"], correct: 1 },
+          { id: 3, question: "Bạch cầu nào thường tăng cao trong nhiễm ký sinh trùng hoặc dị ứng?", options: ["Bạch cầu trung tính (Neutrophil)", "Bạch cầu ái kiềm (Basophil)", "Bạch cầu ái toan (Eosinophil)", "Bạch cầu Lympho"], correct: 2 },
+          { id: 4, question: "Huyết sắc tố (Hemoglobin) chủ yếu có chức năng gì?", options: ["Đông máu", "Vận chuyển oxy và CO2", "Bảo vệ cơ thể khỏi vi khuẩn", "Cân bằng áp suất thẩm thấu"], correct: 1 },
+          { id: 5, question: "Giảm tiểu cầu (Thrombocytopenia) gây nguy cơ gì cho bệnh nhân?", options: ["Nhiễm trùng", "Thiếu máu", "Xuất huyết/Chảy máu khó cầm", "Tăng huyết áp"], correct: 2 },
+          { id: 6, question: "Chỉ số HCT (Hematocrit) là gì?", options: ["Tỷ lệ thể tích hồng cầu trên thể tích máu toàn phần", "Tổng lượng huyết sắc tố", "Số lượng bạch cầu", "Thời gian máu đông"], correct: 0 },
+          { id: 7, question: "Bạch cầu Lympho thường tăng trong trường hợp nào?", options: ["Nhiễm khuẩn cấp tính", "Nhiễm virus", "Dị ứng", "Nhiễm ký sinh trùng"], correct: 1 },
+          { id: 8, question: "Nguyên nhân phổ biến nhất gây thiếu máu hồng cầu nhỏ nhược sắc là gì?", options: ["Thiếu Vitamin B12", "Thiếu sắt", "Suy tủy", "Tan máu"], correct: 1 },
+          { id: 9, question: "Màu sắc nắp ống nghiệm chứa chất chống đông Natri Citrate (dùng cho đông máu) thường là màu gì?", options: ["Màu đỏ", "Màu xanh dương (Xanh lá cây)", "Màu xanh da trời (Blue)", "Màu tím"], correct: 2 },
+          { id: 10, question: "Thời gian sống trung bình của hồng cầu trong máu ngoại vi là bao nhiêu?", options: ["30 ngày", "60 ngày", "120 ngày", "180 ngày"], correct: 2 },
+          { id: 11, question: "Chỉ số RDW tăng thể hiện điều gì?", options: ["Kích thước hồng cầu không đồng đều", "Kích thước hồng cầu rất đều", "Thiếu máu nặng", "Đa hồng cầu"], correct: 0 },
+          { id: 12, question: "Bạch cầu trung tính (Neutrophil) thường tăng trong trường hợp nào?", options: ["Nhiễm khuẩn cấp tính", "Nhiễm virus", "Nhiễm lao", "Dị ứng thuốc"], correct: 0 },
+          { id: 13, question: "Trong xét nghiệm nhóm máu hệ ABO, kháng thể tự nhiên Anti-A có trong huyết thanh của nhóm máu nào?", options: ["Nhóm A", "Nhóm B", "Nhóm AB", "Nhóm O và Nhóm B"], correct: 3 },
+          { id: 14, question: "Hiện tượng 'tiền zona' (Prozone phenomenon) trong phản ứng ngưng kết có thể dẫn đến kết quả gì?", options: ["Dương tính giả", "Âm tính giả", "Không ảnh hưởng", "Kết quả không xác định"], correct: 1 },
+          { id: 15, question: "Máu toàn phần để xét nghiệm HbA1c cần được bảo quản trong ống nào?", options: ["Ống EDTA (Tím)", "Ống Serum (Đỏ)", "Ống Heparin (Xanh lá)", "Ống Citrate (Xanh dương)"], correct: 0 },
+
+          // --- Hóa sinh lâm sàng (16-35) ---
+          { id: 16, question: "Chỉ số HbA1c phản ánh nồng độ đường huyết trung bình trong khoảng thời gian nào?", options: ["1-2 tuần", "2-3 tháng", "6 tháng", "1 năm"], correct: 1 },
+          { id: 17, question: "Enzyme ALT (GPT) và AST (GOT) tăng cao chủ yếu phản ánh tổn thương cơ quan nào?", options: ["Thận", "Tim", "Gan", "Tụy"], correct: 2 },
+          { id: 18, question: "Chất nào sau đây là sản phẩm thoái hóa của Hemoglobin gây vàng da?", options: ["Urea", "Creatinine", "Bilirubin", "Acid Uric"], correct: 2 },
+          { id: 19, question: "Xét nghiệm Creatinine máu dùng để đánh giá chức năng của cơ quan nào?", options: ["Gan", "Thận", "Tim", "Phổi"], correct: 1 },
+          { id: 20, question: "Nồng độ Glucose máu lúc đói (Fasting Glucose) bình thường là bao nhiêu?", options: ["3.9 - 6.4 mmol/L", "7.0 - 11.0 mmol/L", "< 2.5 mmol/L", "> 11.1 mmol/L"], correct: 0 },
+          { id: 21, question: "Lipoprotein nào được gọi là 'Cholesterol tốt'?", options: ["LDL-C", "HDL-C", "VLDL", "Chylomicron"], correct: 1 },
+          { id: 22, question: "Xét nghiệm CK-MB thường được chỉ định để chẩn đoán bệnh lý nào?", options: ["Viêm gan", "Nhồi máu cơ tim", "Suy thận", "Viêm tụy cấp"], correct: 1 },
+          { id: 23, question: "Chất điện giải nào đóng vai trò chính trong việc duy trì áp suất thẩm thấu ngoại bào?", options: ["Kali (K+)", "Natri (Na+)", "Canxi (Ca2+)", "Magie (Mg2+)"], correct: 1 },
+          { id: 24, question: "Hạ Kali máu (Hypokalemia) có thể gây ra biến chứng nguy hiểm nào?", options: ["Rối loạn nhịp tim", "Tăng huyết áp", "Suy gan", "Xuất huyết"], correct: 0 },
+          { id: 25, question: "Acid Uric tăng cao trong máu thường gặp trong bệnh lý nào?", options: ["Tiểu đường", "Gout (Gút)", "Suy tim", "Loãng xương"], correct: 1 },
+          { id: 26, question: "Enzyme Amylase và Lipase tăng cao gợi ý bệnh lý ở đâu?", options: ["Gan", "Tụy", "Dạ dày", "Ruột non"], correct: 1 },
+          { id: 27, question: "Ống nghiệm nắp xám chứa Natri Fluoride thường dùng để xét nghiệm gì?", options: ["Đông máu", "Công thức máu", "Định lượng Glucose (chống phân hủy đường)", "Điện giải đồ"], correct: 2 },
+          { id: 28, question: "Protein chiếm tỷ trọng lớn nhất trong huyết tương là gì?", options: ["Albumin", "Globulin", "Fibrinogen", "Enzyme"], correct: 0 },
+          { id: 29, question: "CRP (C-Reactive Protein) là chỉ số đánh giá tình trạng gì?", options: ["Viêm", "Đông máu", "Thiếu máu", "Chức năng thận"], correct: 0 },
+          { id: 30, question: "Xét nghiệm định lượng TSH, T3, T4 dùng để đánh giá chức năng tuyến nào?", options: ["Tuyến thượng thận", "Tuyến giáp", "Tuyến yên", "Tuyến tụy"], correct: 1 },
+          { id: 31, question: "Bệnh nhân bị tan máu (hemolysis) sẽ làm tăng giả tạo chất nào trong xét nghiệm hóa sinh?", options: ["Natri", "Kali", "Canxi", "Glucose"], correct: 1 },
+          { id: 32, question: "Xét nghiệm BNP hoặc NT-proBNP có giá trị trong chẩn đoán?", options: ["Suy tim", "Suy thận", "Suy gan", "Viêm phổi"], correct: 0 },
+          { id: 33, question: "Nồng độ Triglyceride tăng rất cao làm huyết thanh có màu gì?", options: ["Vàng đậm", "Đỏ", "Đục như sữa", "Trong suốt"], correct: 2 },
+          { id: 34, question: "Khí máu động mạch (ABG) dùng để đánh giá chính xác điều gì?", options: ["Nhóm máu", "Thăng bằng toan - kiềm và trao đổi khí", "Số lượng tế bào máu", "Chức năng đông máu"], correct: 1 },
+          { id: 35, question: "Chất chỉ điểm ung thư (Tumor marker) PSA liên quan đến cơ quan nào?", options: ["Phổi", "Gan", "Tiền liệt tuyến", "Đại tràng"], correct: 2 },
+
+          // --- Đông máu & Miễn dịch (36-50) ---
+          { id: 36, question: "Xét nghiệm INR được dùng để theo dõi điều trị bằng thuốc nào?", options: ["Aspirin", "Kháng sinh", "Warfarin (Kháng Vitamin K)", "Insulin"], correct: 2 },
+          { id: 37, question: "Tỷ lệ chất chống đông Natri Citrate và máu trong xét nghiệm đông máu là bao nhiêu?", options: ["1:4", "1:9", "1:10", "1:2"], correct: 1 },
+          { id: 38, question: "Con đường đông máu ngoại sinh được đánh giá chủ yếu qua xét nghiệm nào?", options: ["PT (Thời gian Prothrombin)", "APTT", "Fibrinogen", "Thời gian máu chảy"], correct: 0 },
+          { id: 39, question: "Xét nghiệm D-Dimer có giá trị cao để loại trừ bệnh lý nào?", options: ["Thiếu máu", "Huyết khối tĩnh mạch sâu / Thuyên tắc phổi", "Viêm gan B", "Suy tủy"], correct: 1 },
+          { id: 40, question: "Kháng thể IgM thường xuất hiện trong giai đoạn nào của nhiễm trùng?", options: ["Giai đoạn cấp tính (mới nhiễm)", "Giai đoạn mãn tính", "Giai đoạn hồi phục", "Sau khi tiêm vaccine lâu năm"], correct: 0 },
+          { id: 41, question: "Trong xét nghiệm HIV, phương pháp khẳng định (confirmatory test) thường dùng là gì?", options: ["Test nhanh", "ELISA", "Western Blot", "Công thức máu"], correct: 2 },
+          { id: 42, question: "HBsAg dương tính thể hiện điều gì?", options: ["Đã có miễn dịch với viêm gan B", "Đang nhiễm virus viêm gan B", "Đã khỏi bệnh viêm gan B", "Chưa từng nhiễm viêm gan B"], correct: 1 },
+          { id: 43, question: "Anti-HBs dương tính (> 10 mIU/mL) thể hiện điều gì?", options: ["Đang nhiễm cấp tính", "Người lành mang trùng", "Đã có miễn dịch bảo vệ (do vaccine hoặc đã khỏi bệnh)", "Tiên lượng xấu"], correct: 2 },
+          { id: 44, question: "Xét nghiệm VDRL/RPR dùng để sàng lọc bệnh gì?", options: ["Lậu", "Giang mai", "HIV", "Sùi mào gà"], correct: 1 },
+          { id: 45, question: "Yếu tố đông máu nào được gọi là Fibrinogen?", options: ["Yếu tố I", "Yếu tố II", "Yếu tố VIII", "Yếu tố X"], correct: 0 },
+          { id: 46, question: "Hemophilia A là bệnh do thiếu hụt yếu tố đông máu nào?", options: ["Yếu tố VII", "Yếu tố VIII", "Yếu tố IX", "Yếu tố X"], correct: 1 },
+          { id: 47, question: "Kháng nguyên (Antigen) là gì?", options: ["Protein bảo vệ cơ thể", "Chất lạ kích thích cơ thể sinh kháng thể", "Tế bào máu", "Thuốc kháng sinh"], correct: 1 },
+          { id: 48, question: "Trong truyền máu, nhóm máu O Rh- có thể truyền cho nhóm máu nào (trong tình huống khẩn cấp)?", options: ["Chỉ nhóm O Rh-", "Chỉ nhóm O Rh+", "Mọi nhóm máu (Chuyên gia nhận)", "Mọi nhóm máu (Chuyên gia cho phổ thông)"], correct: 3 },
+          { id: 49, question: "Test Coombs trực tiếp dùng để phát hiện gì?", options: ["Kháng thể tự do trong huyết thanh", "Kháng thể bám trên bề mặt hồng cầu", "Nhóm máu ABO", "Kháng nguyên lạ"], correct: 1 },
+          { id: 50, question: "Thời gian máu chảy (TS) đánh giá chức năng của yếu tố nào là chủ yếu?", options: ["Hồng cầu", "Thành mạch và Tiểu cầu", "Yếu tố đông máu huyết tương", "Bạch cầu"], correct: 1 },
+
+          // --- Kỹ thuật xét nghiệm & An toàn (51-60) ---
+          { id: 51, question: "Vị trí lấy máu tĩnh mạch thường quy nhất là ở đâu?", options: ["Tĩnh mạch cổ", "Tĩnh mạch bẹn", "Tĩnh mạch nếp gấp khuỷu tay", "Tĩnh mạch mu bàn chân"], correct: 2 },
+          { id: 52, question: "Garo quá lâu (trên 1-2 phút) khi lấy máu có thể gây sai số nào?", options: ["Loãng máu", "Cô đặc máu (Tăng Protein, Calci)", "Giảm Kali", "Giảm tiểu cầu"], correct: 1 },
+          { id: 53, question: "Thứ tự lấy máu vào các ống nghiệm chân không (Vacutainer) chuẩn là gì?", options: ["Cấy máu -> Citrate -> Serum -> Heparin -> EDTA", "Serum -> EDTA -> Citrate", "EDTA -> Citrate -> Serum", "Citrate -> EDTA -> Serum"], correct: 0 },
+          { id: 54, question: "Mẫu bệnh phẩm bị vỡ hồng cầu (hemolysis) ảnh hưởng nhiều nhất đến xét nghiệm nào?", options: ["Glucose", "Kali", "Ure", "Natri"], correct: 1 },
+          { id: 55, question: "Kính hiển vi quang học thường dùng vật kính nào để soi tươi cặn lắng nước tiểu?", options: ["4x", "10x và 40x", "100x (soi dầu)", "Không cần vật kính"], correct: 1 },
+          { id: 56, question: "Để quan sát hình thái tế bào máu trên tiêu bản giọt đàn, vật kính nào được sử dụng?", options: ["10x", "40x", "100x (có dầu soi)", "200x"], correct: 2 },
+          { id: 57, question: "Nước tiểu 24 giờ thường được dùng để định lượng chất nào chính xác nhất?", options: ["Protein niệu", "pH nước tiểu", "Hồng cầu niệu", "Bạch cầu niệu"], correct: 0 },
+          { id: 58, question: "Quy tắc 5 đúng trong an toàn truyền máu không bao gồm điều nào?", options: ["Đúng bệnh nhân", "Đúng nhóm máu", "Đúng túi máu", "Đúng thời gian tử vong"], correct: 3 },
+          { id: 59, question: "Rác thải y tế lây nhiễm (bông băng dính máu) phải được bỏ vào túi màu gì?", options: ["Màu xanh", "Màu vàng", "Màu trắng", "Màu đen"], correct: 1 },
+          { id: 60, question: "QC (Quality Control) trong phòng xét nghiệm nhằm mục đích gì?", options: ["Chẩn đoán bệnh cho bệnh nhân", "Giám sát chất lượng và độ tin cậy của kết quả xét nghiệm", "Tính viện phí", "Quản lý nhân sự"], correct: 1 }
+        ];
+
+        // --- ICONS (SVG) ---
+        const ICONS = {
+            play: `<svg class="w-6 h-6 mr-2" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`,
+            checkCircle: `<svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+            xCircle: `<svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+            refresh: `<svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>`,
+            right: `<svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>`,
+            left: `<svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>`,
+            clock: `<svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+            award: `<svg class="w-5 h-5 text-blue-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>`,
+            check: `<svg class="w-5 h-5 text-blue-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+            alert: `<svg class="w-5 h-5 text-blue-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+            logo: `<svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg>`
+        };
+
+        // --- STATE QUẢN LÝ ---
+        const state = {
+            screen: 'welcome', // welcome, quiz, result
+            currentQuestionIdx: 0,
+            userAnswers: {},
+            isSubmitted: false,
+            timeLeft: 60 * 45,
+            timerInterval: null
+        };
+
+        // --- DOM ELEMENTS ---
+        const app = document.getElementById('app');
+
+        // --- HÀM RENDER CHÍNH ---
+        function render() {
+            window.scrollTo(0, 0);
+            app.innerHTML = '';
+            
+            if (state.screen === 'welcome') {
+                app.innerHTML = renderWelcomeScreen();
+                attachWelcomeEvents();
+            } else if (state.screen === 'quiz') {
+                app.innerHTML = renderQuizScreen();
+                attachQuizEvents();
+                startTimerIfNeeded();
+            } else if (state.screen === 'result') {
+                app.innerHTML = renderResultScreen();
+                attachResultEvents();
+                clearInterval(state.timerInterval);
+            }
+        }
+
+        // --- MÀN HÌNH WELCOME ---
+        function renderWelcomeScreen() {
+            return `
+            <div class="flex flex-col items-center justify-center flex-grow bg-gradient-to-br from-blue-50 to-indigo-100 p-6 text-center">
+                <div class="bg-white p-8 rounded-2xl shadow-xl max-w-lg w-full transform transition-all hover:scale-105 duration-300">
+                    <div class="w-20 h-20 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
+                        ${ICONS.logo}
+                    </div>
+                    <h1 class="text-3xl font-bold text-gray-800 mb-2">Trắc Nghiệm Xét Nghiệm</h1>
+                    <p class="text-gray-500 mb-6">Chuyên ngành Huyết học, Sinh hóa, Vi sinh & Kỹ thuật</p>
+                    
+                    <div class="grid grid-cols-2 gap-4 text-left mb-8">
+                        <div class="flex items-center p-3 bg-blue-50 rounded-lg">
+                            ${ICONS.award} <span class="text-sm font-medium text-gray-700">60 Câu hỏi</span>
+                        </div>
+                        <div class="flex items-center p-3 bg-blue-50 rounded-lg">
+                            ${ICONS.clock} <span class="text-sm font-medium text-gray-700">45 Phút</span>
+                        </div>
+                        <div class="flex items-center p-3 bg-blue-50 rounded-lg">
+                            ${ICONS.check} <span class="text-sm font-medium text-gray-700">Chấm tự động</span>
+                        </div>
+                        <div class="flex items-center p-3 bg-blue-50 rounded-lg">
+                            ${ICONS.alert} <span class="text-sm font-medium text-gray-700">Độ khó tổng hợp</span>
+                        </div>
+                    </div>
+
+                    <button id="btn-start" class="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-lg flex items-center justify-center transition-colors shadow-lg shadow-blue-500/30">
+                        ${ICONS.play} Bắt đầu làm bài
+                    </button>
+                </div>
+            </div>`;
+        }
+
+        function attachWelcomeEvents() {
+            document.getElementById('btn-start').addEventListener('click', () => {
+                state.screen = 'quiz';
+                state.currentQuestionIdx = 0;
+                state.userAnswers = {};
+                state.isSubmitted = false;
+                state.timeLeft = 60 * 45;
+                render();
+            });
+        }
+
+        // --- MÀN HÌNH QUIZ ---
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        function renderQuizScreen() {
+            const q = QUESTION_BANK[state.currentQuestionIdx];
+            const progress = ((state.currentQuestionIdx + 1) / QUESTION_BANK.length) * 100;
+            const isLast = state.currentQuestionIdx === QUESTION_BANK.length - 1;
+            const timerColor = state.timeLeft < 300 ? 'text-red-600' : 'text-gray-700';
+            const iconColor = state.timeLeft < 300 ? 'text-red-500 animate-pulse' : 'text-gray-600';
+
+            // Generate options HTML
+            const optionsHtml = q.options.map((opt, idx) => {
+                const isSelected = state.userAnswers[q.id] === idx;
+                const borderClass = isSelected ? 'border-blue-500 bg-blue-50 text-blue-800' : 'border-gray-100 hover:border-blue-200 hover:bg-gray-50 text-gray-600';
+                const circleClass = isSelected ? 'border-blue-500 bg-blue-500' : 'border-gray-300 group-hover:border-blue-400';
+                
+                return `
+                <button onclick="handleOptionClick(${idx})" class="w-full text-left p-4 rounded-xl border-2 transition-all duration-200 flex items-center group mb-3 ${borderClass}">
+                    <div class="w-6 h-6 rounded-full border-2 mr-4 flex items-center justify-center flex-shrink-0 ${circleClass}">
+                        ${isSelected ? '<div class="w-2 h-2 bg-white rounded-full"></div>' : ''}
+                    </div>
+                    <span class="text-base">${opt}</span>
+                </button>`;
+            }).join('');
+
+            // Generate Grid Map HTML
+            const gridHtml = QUESTION_BANK.map((_, idx) => {
+                const isCurrent = idx === state.currentQuestionIdx;
+                const isAnswered = state.userAnswers[QUESTION_BANK[idx].id] !== undefined;
+                let classes = "h-8 w-8 rounded text-xs font-bold flex items-center justify-center transition-all cursor-pointer ";
+                
+                if (isCurrent) classes += "ring-2 ring-blue-500 ring-offset-2 ";
+                if (isAnswered) classes += "bg-blue-100 text-blue-700 ";
+                else classes += "bg-white text-gray-400 border border-gray-200 hover:bg-gray-50 ";
+
+                return `<div onclick="jumpToQuestion(${idx})" class="${classes}">${idx + 1}</div>`;
+            }).join('');
+
+            return `
+            <div class="flex-grow bg-gray-50 flex flex-col items-center pt-4 pb-12 px-4">
+                <div class="w-full max-w-3xl bg-white p-4 rounded-xl shadow-sm flex justify-between items-center mb-6 sticky top-4 z-10 border border-gray-100">
+                    <div class="flex flex-col">
+                        <span class="text-xs text-gray-400 uppercase font-bold tracking-wider">Câu hỏi</span>
+                        <span class="text-xl font-bold text-blue-600">${state.currentQuestionIdx + 1}<span class="text-gray-400 text-sm">/${QUESTION_BANK.length}</span></span>
+                    </div>
+                    <div class="flex items-center bg-gray-100 px-4 py-2 rounded-lg">
+                        <div class="${iconColor}">${ICONS.clock}</div>
+                        <span id="timer-display" class="font-mono font-bold ${timerColor}">${formatTime(state.timeLeft)}</span>
+                    </div>
+                </div>
+
+                <div class="w-full max-w-3xl bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100">
+                    <div class="h-2 bg-gray-100 w-full">
+                        <div class="h-full bg-blue-500 transition-all duration-300 ease-out" style="width: ${progress}%"></div>
+                    </div>
+                    
+                    <div class="p-6 md:p-8">
+                        <h2 class="text-lg md:text-xl font-medium text-gray-800 mb-6 leading-relaxed">${q.question}</h2>
+                        <div class="space-y-3">${optionsHtml}</div>
+                    </div>
+
+                    <div class="bg-gray-50 p-4 border-t border-gray-100 flex justify-between items-center">
+                        <button id="btn-prev" ${state.currentQuestionIdx === 0 ? 'disabled' : ''} class="flex items-center px-4 py-2 rounded-lg font-medium transition-colors ${state.currentQuestionIdx === 0 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-200'}">
+                            ${ICONS.left} Trước
+                        </button>
+
+                        ${isLast 
+                            ? `<button id="btn-submit" class="flex items-center px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-bold shadow-lg shadow-green-500/30 transition-all">Nộp bài ${ICONS.check}</button>`
+                            : `<button id="btn-next" class="flex items-center px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold shadow-lg shadow-blue-500/30 transition-all">Sau ${ICONS.right}</button>`
+                        }
+                    </div>
+                </div>
+
+                <div class="w-full max-w-3xl mt-8">
+                    <details class="group">
+                        <summary class="flex cursor-pointer items-center justify-between rounded-lg bg-white p-4 font-medium text-gray-900 shadow-sm border border-gray-100">
+                            <span>Danh sách câu hỏi</span>
+                            <span class="transition group-open:-rotate-180">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-4 w-4"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>
+                            </span>
+                        </summary>
+                        <div class="mt-4 grid grid-cols-5 sm:grid-cols-10 gap-2">${gridHtml}</div>
+                    </details>
+                </div>
+            </div>`;
+        }
+
+        function attachQuizEvents() {
+            const btnPrev = document.getElementById('btn-prev');
+            const btnNext = document.getElementById('btn-next');
+            const btnSubmit = document.getElementById('btn-submit');
+
+            if(btnPrev) btnPrev.addEventListener('click', () => {
+                if (state.currentQuestionIdx > 0) {
+                    state.currentQuestionIdx--;
+                    render();
+                }
+            });
+
+            if(btnNext) btnNext.addEventListener('click', () => {
+                if (state.currentQuestionIdx < QUESTION_BANK.length - 1) {
+                    state.currentQuestionIdx++;
+                    render();
+                }
+            });
+
+            if(btnSubmit) btnSubmit.addEventListener('click', () => {
+                if(confirm("Bạn có chắc chắn muốn nộp bài không?")) {
+                    finishQuiz();
+                }
+            });
+        }
+
+        // Global functions for inline onclick handlers
+        window.handleOptionClick = (idx) => {
+            if (state.isSubmitted) return;
+            const qId = QUESTION_BANK[state.currentQuestionIdx].id;
+            state.userAnswers[qId] = idx;
+            render(); // Re-render to show selection
+        };
+
+        window.jumpToQuestion = (idx) => {
+            state.currentQuestionIdx = idx;
+            render();
+        };
+
+        function startTimerIfNeeded() {
+            if (!state.timerInterval) {
+                state.timerInterval = setInterval(() => {
+                    if (state.timeLeft > 0) {
+                        state.timeLeft--;
+                        const timerDisplay = document.getElementById('timer-display');
+                        if (timerDisplay) timerDisplay.innerText = formatTime(state.timeLeft);
+                    } else {
+                        finishQuiz();
+                    }
+                }, 1000);
+            }
+        }
+
+        function finishQuiz() {
+            state.isSubmitted = true;
+            state.screen = 'result';
+            clearInterval(state.timerInterval);
+            render();
+        }
+
+
+        // --- MÀN HÌNH KẾT QUẢ ---
+        function renderResultScreen() {
+            let correctCount = 0;
+            QUESTION_BANK.forEach(q => {
+                if (state.userAnswers[q.id] === q.correct) correctCount++;
+            });
+            const percentage = Math.round((correctCount / QUESTION_BANK.length) * 100);
+            
+            let feedback, colorClass;
+            if (percentage >= 90) { feedback = "Xuất sắc!"; colorClass = "text-green-600"; }
+            else if (percentage >= 75) { feedback = "Làm rất tốt!"; colorClass = "text-blue-600"; }
+            else if (percentage >= 50) { feedback = "Đạt yêu cầu."; colorClass = "text-yellow-600"; }
+            else { feedback = "Cần cố gắng hơn."; colorClass = "text-red-600"; }
+
+            // Generate detailed answers
+            const detailsHtml = QUESTION_BANK.map((q, idx) => {
+                const userAnswer = state.userAnswers[q.id];
+                const isCorrect = userAnswer === q.correct;
+                const isSkipped = userAnswer === undefined;
+                const borderClass = isCorrect ? 'border-green-500' : 'border-red-500';
+                
+                const optionsHtml = q.options.map((opt, oIdx) => {
+                    let btnClass = "bg-gray-50 text-gray-500 border-gray-100";
+                    let dotClass = "border-gray-300";
+                    let dotInner = "";
+
+                    if (oIdx === q.correct) {
+                        btnClass = "bg-green-50 text-green-700 border-green-200 font-medium";
+                        dotClass = "border-green-500 bg-green-500";
+                        dotInner = `<div class="w-1.5 h-1.5 bg-white rounded-full"></div>`;
+                    } else if (oIdx === userAnswer && !isCorrect) {
+                        btnClass = "bg-red-50 text-red-700 border-red-200";
+                        dotClass = "border-red-500 bg-red-500";
+                        dotInner = `<div class="w-1.5 h-1.5 bg-white rounded-full"></div>`;
+                    }
+
+                    return `
+                    <div class="p-3 rounded-lg border text-sm flex items-center ${btnClass}">
+                       <div class="w-4 h-4 rounded-full border mr-3 flex items-center justify-center ${dotClass}">
+                           ${dotInner}
+                       </div>
+                       ${opt}
+                    </div>`;
+                }).join('');
+
+                return `
+                <div class="bg-white p-6 rounded-xl border-l-4 shadow-sm ${borderClass}">
+                    <div class="flex items-start justify-between mb-3">
+                        <h4 class="text-gray-800 font-medium text-lg pr-4">
+                            <span class="font-bold text-gray-400 mr-2">Câu ${idx + 1}:</span> ${q.question}
+                        </h4>
+                        <div>${isCorrect ? ICONS.checkCircle : ICONS.xCircle}</div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-4">${optionsHtml}</div>
+                    ${!isCorrect && isSkipped ? '<p class="text-sm text-red-500 mt-2 italic">* Bạn đã bỏ qua câu này</p>' : ''}
+                </div>`;
+            }).join('');
+
+            return `
+            <div class="flex-grow bg-gray-50 py-8 px-4">
+                <div class="max-w-4xl mx-auto">
+                    <div class="bg-white rounded-2xl shadow-xl p-8 mb-8 text-center border-t-8 border-blue-600">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-2">Kết quả bài làm</h2>
+                        <div class="text-4xl md:text-5xl font-extrabold my-4 ${colorClass}">
+                            ${correctCount} / ${QUESTION_BANK.length}
+                        </div>
+                        <p class="text-gray-500 text-lg mb-6">Điểm số: <span class="font-bold text-gray-800">${percentage}%</span> - ${feedback}</p>
+                        
+                        <div class="flex justify-center space-x-4">
+                            <button id="btn-restart" class="flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold transition-all shadow-lg shadow-blue-500/30">
+                                ${ICONS.refresh} Làm lại
+                            </button>
+                        </div>
+                    </div>
+
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 ml-2">Xem lại chi tiết</h3>
+                    <div class="space-y-4">${detailsHtml}</div>
+                </div>
+            </div>`;
+        }
+
+        function attachResultEvents() {
+            document.getElementById('btn-restart').addEventListener('click', () => {
+                state.screen = 'welcome';
+                state.timerInterval = null;
+                render();
+            });
+        }
+
+        // --- KHỞI CHẠY ---
+        render();
+
+    </script>
+</body>
+</html>
